@@ -17,24 +17,19 @@ RF_SPOILING = 117.0    # quadratic RF phase increment, degrees
 VOXELS_PER_GROUP = 8000  # simulated together; lower it if memory runs out
 
 
-def cartesian_order(n=MATRIX):
-    """Default readout order: (n*n, 2) integers (ky, kz), kz running fastest."""
-    k = np.arange(n) - n // 2
-    return np.stack(np.meshgrid(k, k, indexing="ij"), axis=-1).reshape(-1, 2)
-
-
 def readout_times(n_readouts, tr=TR, te=TE, dummies=DUMMIES):
     """Echo time of every readout in seconds, on the clock MRzero uses for motion."""
     return (dummies + np.arange(n_readouts)) * tr + te
 
 
-def build_gre(order=None, n=MATRIX, fov=FOV, flip_angle=FLIP_ANGLE, tr=TR, te=TE,
+def build_gre(order, n=MATRIX, fov=FOV, flip_angle=FLIP_ANGLE, tr=TR, te=TE,
               dummies=DUMMIES):
     """Build the 3D spoiled GRE: one readout along x per (ky, kz) row of `order`.
 
+    `order` holds integers from -n//2 to n - n//2 - 1, shape (readouts, 2).
+
     Sample i of a readout is at kx = (i - n//2) / fov; kx = 0 is acquired at TE.
     """
-    order = cartesian_order(n) if order is None else np.asarray(order)
     system = pp.Opts()
     dk = 1 / fov
 
@@ -157,23 +152,3 @@ def _tissue_classes(data):
     if len(values) > 20:
         raise ValueError("spoiling='rf' needs a phantom with at most 20 tissue classes")
     return {str(i): dict(zip(names, row.tolist())) for i, row in enumerate(values)}
-
-
-def to_kspace(signal, order=None, n=MATRIX):
-    """Sort samples into a centred k-space array with axes (kx, ky, kz)."""
-    order = cartesian_order(n) if order is None else np.asarray(order)
-    kspace = np.zeros((n, n, n), dtype=np.complex64)
-    kspace[:, order[:, 0] + n // 2, order[:, 1] + n // 2] = signal.reshape(len(order), n).T
-    return kspace
-
-
-def reconstruct(kspace):
-    """Inverse FFT of a centred k-space; complex image with axes (x, y, z)."""
-    return np.fft.fftshift(np.fft.ifftn(np.fft.ifftshift(kspace)))
-
-
-def spoiled_gre_signal(pd, t1, t2, t2dash, flip_angle=FLIP_ANGLE, tr=TR, te=TE):
-    """Analytical steady-state signal of an ideally spoiled GRE."""
-    a, e1 = math.radians(flip_angle), np.exp(-tr / t1)
-    return (pd * math.sin(a) * (1 - e1) / (1 - math.cos(a) * e1)
-            * np.exp(-te * (1 / t2 + 1 / t2dash)))
