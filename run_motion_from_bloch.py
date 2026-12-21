@@ -112,10 +112,12 @@ def main():
     fig.savefig(out / f"motion_artifacts_{tag}.png", dpi=150)
     plt.close(fig)
 
-    # Bloch static image next to the motion images, all three planes for instantaneous motion
-    fig, axes = plt.subplots(2, 3, figsize=(9, 6), layout="constrained")
+    # Bloch static image and both motion images, all three planes, in one figure
     c = n // 2
-    for row, (name, vol) in enumerate((("Bloch static", ref), ("instantaneous", images["instantaneous"]))):
+    rows = (("Bloch static", ref), ("instantaneous", images["instantaneous"]),
+            ("drift", images["drift"]))
+    fig, axes = plt.subplots(3, 3, figsize=(9, 9), layout="constrained")
+    for row, (name, vol) in enumerate(rows):
         for col, sl in enumerate((vol[:, :, c], vol[:, c, :], vol[c, :, :])):
             axes[row, col].imshow(sl.T, origin="lower", cmap="gray", vmin=0, vmax=vmax)
             axes[row, col].set(xticks=[], yticks=[])
