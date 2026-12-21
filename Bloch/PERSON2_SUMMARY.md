@@ -8,8 +8,10 @@ TR = 8 ms, TE = 2 ms, flip angle = 15°.
 | File | Purpose |
 |---|---|
 | `config.py` | Sequence, geometry and tissue parameters |
-| `phantom.py` | `load_phantom("U" or "T")`: Shepp-Logan from `mrtwin`, as an MRzero phantom |
-| `bloch.py` | GRE sequence, spoiling, signal simulation, k-space sorting, inverse FFT |
+| `phantom.py` | Stand-in for Person 1: `load_phantom("U" or "T")`: Shepp-Logan from `mrtwin`, as an MRzero phantom |
+| `bloch.py` | Person 2's module: GRE sequence, spoiling and signal simulation |
+| `acquisition.py` | Stand-in for Person 4: Cartesian readout order and k-space sorting |
+| `reconstruction.py` | Stand-in for Person 5: inverse FFT |
 | `run_static.py` | Runs a static scan, saves the data and the images |
 | `validation.py` | Compares MRzero with the analytical Bloch solutions, saves one figure |
 | `test_bloch.py` | Automatic tests |
@@ -60,18 +62,27 @@ graph calculation gave the same value, so this is a physical effect and not a bu
 
 ## Results
 
-RESULTS_PLACEHOLDER
+- **Physics checks on the phantom** (RF, T1, T2, steady state): largest error 2e-6 of the
+  total PD, against the analytical solutions.
+- **Static scan, configuration T, 32³:** 0.12 % NRMSE between the reconstructed image and the
+  analytical spoiled-GRE image. It ran in about 30 s.
+- **64³ scans: not completed yet.** The first attempts ran out of memory. `simulate` now works
+  on groups of 8000 voxels to limit this, but no full 64³ run has finished since. Run one scan
+  at a time, and lower `VOXELS_PER_GROUP` in `bloch.py` if memory still runs out.
 
 ## Integration
 
 ```python
-from bloch import build_gre, simulate, to_kspace, reconstruct, readout_times
-from phantom import load_phantom
+from acquisition import cartesian_order, to_kspace   # Person 4 replaces this
+from bloch import build_gre, simulate, readout_times
+from phantom import load_phantom                     # Person 1 replaces this
+from reconstruction import reconstruct               # Person 5 replaces this
 
-phantom = load_phantom("T")                      # Person 1 can replace this
+phantom = load_phantom("T")
+order = cartesian_order()
 phantom.phantom_motion = motion                  # Person 3, optional
-signal = simulate(build_gre(order), phantom)     # Person 4 provides order
-image = reconstruct(to_kspace(signal, order))    # Person 5 can replace this
+signal = simulate(build_gre(order), phantom)
+image = reconstruct(to_kspace(signal, order))
 ```
 
 **Person 1 (phantom).** Return an `mr0.VoxelGridPhantom` with axes (x, y, z), T1/T2/T2' in
