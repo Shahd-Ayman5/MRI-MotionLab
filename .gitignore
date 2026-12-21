@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Test / tooling caches
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+
+# Large or downloaded data (e.g. Zenodo realistic motion profiles)
+data/
+*.nii
+*.nii.gz
+
+# OS files
+.DS_Store
+Thumbs.db
