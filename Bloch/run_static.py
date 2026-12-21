@@ -10,10 +10,12 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+import _project_path  # noqa: F401  (puts the project root on sys.path)
 from acquisition import cartesian_order, to_kspace
 from bloch import build_gre, readout_times, simulate
 from config import FOV, MATRIX
-from phantom import load_phantom
+from phantom import build, to_mrzero
+from phantom.visualize import plot_maps
 from reconstruction import reconstruct
 from validation import spoiled_gre_signal
 
@@ -34,18 +36,6 @@ def show(ax, volume, plane, vmax=None, cmap="gray"):
              "sagittal": volume[c, :, :]}[plane]
     ax.set(xticks=[], yticks=[])
     return ax.imshow(image.T, origin="lower", cmap=cmap, vmin=0, vmax=vmax)
-
-
-def plot_phantom(phantom, path):
-    panels = [("PD", 1, "PD (a.u.)"), ("T1", 1000, "T1 (ms)"),
-              ("T2", 1000, "T2 (ms), clipped at 250")]
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.8), layout="constrained")
-    for ax, (name, scale, title) in zip(axes, panels):
-        volume = getattr(phantom, name).numpy() * scale
-        im = show(ax, volume, "axial", vmax=250 if name == "T2" else None)
-        ax.set_title(title)
-        fig.colorbar(im, ax=ax, shrink=0.85)
-    fig.savefig(path, dpi=150)
 
 
 def plot_result(image, expected, kspace, title, path):
@@ -83,8 +73,10 @@ def main():
     folder.mkdir(exist_ok=True)
     name = f"{args.config}_{n}_{args.spoiling}"
 
-    phantom = load_phantom(args.config, n)
-    plot_phantom(phantom, folder / f"phantom_{args.config}_{n}.png")
+    maps = build(args.config, n)
+    print(maps)
+    phantom = to_mrzero(maps)
+    plot_maps(maps, folder / f"phantom_{args.config}_{n}.png")
 
     start = time.time()
     order = cartesian_order(n)

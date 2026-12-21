@@ -4,6 +4,7 @@ import unittest
 import numpy as np
 import torch
 
+import _project_path  # noqa: F401  (puts the project root on sys.path)
 import validation
 from acquisition import cartesian_order, to_kspace
 from bloch import build_gre, readout_times, simulate, to_mrzero

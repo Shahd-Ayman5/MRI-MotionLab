@@ -252,8 +252,10 @@ Report these as deviations in the results. Don't call pilot results an exact rep
 
 ## 12. Decisions for the team (not in the reference code)
 
-1. **Pilot size at 64³.** The reference pads `n` to `1.3·n`. For a 64³ grid, use `n = 49` →
-   `int(49·1.3) = 63`, or `n = 50` → 65. Choose one together with the k-space owner.
+1. **Pilot size at 64³ — settled.** The reference pads `n` to `1.3·n`, which cannot land on 64
+   (`n = 49` → 63, `n = 50` → 65). The proposal fixes the Bloch pilot at 64³, so the `phantom`
+   package keeps the grid at **64³ and uses core `n = 49`** (ratio 1.306, the closest to the
+   reference's 1.3). See `phantom/README.md`; `phantom.core_size(64) == 49`.
 2. **Pilot magnitude / axis.** The reference ran all of them. Suggested default: Medium (5°), `rot_axis='z'`.
    Confirm against the figures we reproduce.
 3. **Realistic translation units.** The 0.5 factor is not explained in the code. Check it against the

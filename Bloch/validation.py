@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pypulseq as pp
 
+import _project_path  # noqa: F401  (puts the project root on sys.path)
 from bloch import build_gre, simulate
 from config import FLIP_ANGLE, TE, TR
 from phantom import load_phantom

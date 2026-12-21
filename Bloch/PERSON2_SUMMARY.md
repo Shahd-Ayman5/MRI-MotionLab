@@ -8,14 +8,14 @@ TR = 8 ms, TE = 2 ms, flip angle = 15°.
 | File | Purpose |
 |---|---|
 | `config.py` | Sequence, geometry and tissue parameters |
-| `phantom.py` | Stand-in for Person 1: `load_phantom("U" or "T")`: Shepp-Logan from `mrtwin`, as an MRzero phantom |
+| *(phantom)* | Person 1's module, now at `../phantom/`: `load_phantom("U" or "T")` returns the paper's Shepp-Logan as an MRzero phantom |
+| `_project_path.py` | Puts the project root on `sys.path`, so `import phantom` works from this folder |
 | `bloch.py` | Person 2's module: GRE sequence, spoiling and signal simulation |
 | `acquisition.py` | Stand-in for Person 4: Cartesian readout order and k-space sorting |
 | `reconstruction.py` | Stand-in for Person 5: inverse FFT |
 | `run_static.py` | Runs a static scan, saves the data and the images |
 | `validation.py` | Compares MRzero with the analytical Bloch solutions, saves one figure |
 | `test_bloch.py` | Automatic tests |
-| `old/` | The previous files, unchanged. Nothing imports them; delete when no longer needed |
 
 ## How to run
 
@@ -75,7 +75,7 @@ graph calculation gave the same value, so this is a physical effect and not a bu
 ```python
 from acquisition import cartesian_order, to_kspace   # Person 4 replaces this
 from bloch import build_gre, simulate, readout_times
-from phantom import load_phantom                     # Person 1 replaces this
+from phantom import load_phantom                     # Person 1's package, ../phantom/
 from reconstruction import reconstruct               # Person 5 replaces this
 
 phantom = load_phantom("T")
@@ -85,8 +85,11 @@ signal = simulate(build_gre(order), phantom)
 image = reconstruct(to_kspace(signal, order))
 ```
 
-**Person 1 (phantom).** Return an `mr0.VoxelGridPhantom` with axes (x, y, z), T1/T2/T2' in
-seconds and the affine in millimetres. `load_phantom` shows the exact format.
+**Person 1 (phantom).** Done: `../phantom/` (see its README). `load_phantom` returns an
+`mr0.VoxelGridPhantom` with axes (x, y, z), T1/T2/T2' in seconds and the affine in
+millimetres; `build` returns the same maps as NumPy arrays. The PD map is the reference
+paper's own phantom, built with the paper's SigPy call, so both approaches image one
+object. `MATRIX` and `FOV` in `config.py` now come from that package.
 
 **Person 3 (motion).** MRzero supports time-dependent rigid motion, so no custom simulator is
 needed. Set `phantom.phantom_motion` to a function that takes a tensor of times (seconds) and
@@ -117,10 +120,13 @@ returns rotations of shape (times, 3, 3) and offsets of shape (times, 3) in metr
 
 ## Open points for the team
 
-- **Phantom.** The proposal asks for the same Shepp-Logan as the authors' code. The `mrtwin`
-  version uses its own intensities (PD 0.77 to 1) and tissue classes, so check it against the
-  authors' phantom before comparing the two approaches with NRMSE or SSIM.
-- **Tissue values.** Configuration T uses the 3 T values from `mrtwin`, not Stanisz et al.
-  It has six tissue classes, while the proposal mentions three or four.
-- **Configuration U** uses T1 = 1 s, T2 = 0.1 s and T2' = 0.1 s from `config.py`. The team
-  should confirm these.
+- **Phantom: settled.** `mrtwin` is gone. The phantom is now the authors' own
+  `sp.resize(np.abs(sp.shepp_logan((s,s,s))), (int(s*1.3),)*3)`, so PD matches the reference
+  phantom voxel for voxel and NRMSE/SSIM between the two approaches are meaningful.
+  At 64³ the core is 49 (ratio 1.306), which settles `motion_module_spec.md` §12.
+- **Tissue values.** Configuration T now uses Stanisz et al. 2005 at 3 T. The paper's phantom
+  has only three structures with signal, so there are three classes, not the six `mrtwin`
+  gave. Stanisz measured no fat at 3 T, so the bright outer shell uses their skeletal muscle
+  values - see `phantom/README.md`, "Open points".
+- **Configuration U** still uses T1 = 1 s, T2 = 0.1 s and T2' = 0.1 s, carried over from the
+  old `config.py` into `phantom/tissues.py`. The team should still confirm these.
