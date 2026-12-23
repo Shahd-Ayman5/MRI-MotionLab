@@ -2,6 +2,7 @@
 
     python run_static.py                       # configuration T, 64^3
     python run_static.py --config U --n 32     # quick run
+    python run_static.py --trajectory radial   # stack-of-stars, golden angle
 """
 import argparse
 import time
@@ -11,12 +12,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 import _project_path  # noqa: F401  (puts the project root on sys.path)
-from acquisition import cartesian_order, to_kspace
-from bloch import build_gre, readout_times, simulate
+from acquisition import cartesian_order, radial_order, to_kspace
+from bloch import build_gre, build_radial, readout_times, simulate
 from config import FOV, MATRIX
 from phantom import build, to_mrzero
 from phantom.visualize import plot_maps
-from reconstruction import reconstruct
+from reconstruction import reconstruct, reconstruct_radial
 from validation import spoiled_gre_signal
 
 
@@ -66,12 +67,17 @@ def main():
     parser.add_argument("--config", choices=("U", "T"), default="T")
     parser.add_argument("--n", type=int, default=MATRIX, help="matrix size (n^3)")
     parser.add_argument("--spoiling", choices=("ideal", "rf"), default="ideal")
+    parser.add_argument("--trajectory", choices=("cartesian", "radial"), default="cartesian")
+    parser.add_argument("--spokes", type=int, default=None,
+                        help="radial spokes per partition (default: Nyquist, pi/2*n)")
     args = parser.parse_args()
 
     n = args.n
     folder = Path("outputs")
     folder.mkdir(exist_ok=True)
     name = f"{args.config}_{n}_{args.spoiling}"
+    if args.trajectory == "radial":
+        name += "_radial"
 
     maps = build(args.config, n)
     print(maps)
@@ -79,12 +85,22 @@ def main():
     plot_maps(maps, folder / f"phantom_{args.config}_{n}.png")
 
     start = time.time()
-    order = cartesian_order(n)
-    signal = simulate(build_gre(order, n), phantom, args.spoiling)
+    if args.trajectory == "radial":
+        order = radial_order(n, args.spokes)
+        seq = build_radial(order, n)
+    else:
+        order = cartesian_order(n)
+        seq = build_gre(order, n)
+    signal = simulate(seq, phantom, args.spoiling)
     print(f"Simulated {len(order)} readouts in {time.time() - start:.0f} s")
 
-    kspace = to_kspace(signal, order, n)
-    image = np.abs(reconstruct(kspace))
+    if args.trajectory == "radial":
+        image = np.abs(reconstruct_radial(signal, order, n))
+        # Cartesian view of the image, for the k-space panel only
+        kspace = np.fft.fftshift(np.fft.fftn(np.fft.ifftshift(image)))
+    else:
+        kspace = to_kspace(signal, order, n)
+        image = np.abs(reconstruct(kspace))
     expected = expected_image(phantom)
     nrmse = np.linalg.norm(image - expected) / np.linalg.norm(expected)
     print(f"NRMSE against the analytical spoiled-GRE image: {nrmse:.2%}")
@@ -95,7 +111,7 @@ def main():
         PD=phantom.PD, T1=phantom.T1, T2=phantom.T2, T2dash=phantom.T2dash,
     )
     plot_result(image, expected, kspace,
-                f"Static 3D spoiled GRE, configuration {args.config}, {n}³, "
+                f"Static 3D spoiled GRE ({args.trajectory}), configuration {args.config}, {n}³, "
                 f"{args.spoiling} spoiling", folder / f"static_{name}.png")
 
 

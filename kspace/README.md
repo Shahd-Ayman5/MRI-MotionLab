@@ -18,7 +18,8 @@ python -m kspace.run S1 S2 S3 S4 S9_cartesian --tissue U --theta 10 --axis x --n
   some motion frames are never reached (a warning says so).
 - Files go to `Output/acquisition/`, e.g. `S1_U_64_10deg_x.npz`. Existing files are kept
   unless you pass `--overwrite`.
-- **S5–S8 and the two SoS files of S9 cannot run yet:** there is no radial GRE sequence (Q5).
+- S5–S8 and the two SoS files of S9 use the radial GRE `bloch.build_sos` with dwell
+  `bloch.SOS_DWELL` (10 µs: the spokes are 2x oversampled), passed in by `run.py`.
 
 ## Files
 

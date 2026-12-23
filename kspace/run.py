@@ -33,6 +33,8 @@ def main(argv=None):
     try:
         scenarios = select(args.scenarios)
         bloch = BlochProvider()
+        # Stack-of-Stars: radial GRE from Bloch/bloch.py (2x oversampled spokes)
+        bloch.build_radial, bloch.sos_dwell = bloch._bloch.build_sos, bloch._bloch.SOS_DWELL
         for scenario in scenarios:
             bloch.check_supported(scenario.trajectory)
     except (ValueError, RadialSequenceMissing) as error:
