@@ -38,19 +38,6 @@ def build_gre(order, n=MATRIX, fov=FOV, flip_angle=FLIP_ANGLE, tr=TR, te=TE,
     return _build_spoiled_gre(readouts, n, fov, flip_angle, tr, te, dummies)
 
 
-def build_radial(order, n=MATRIX, fov=FOV, flip_angle=FLIP_ANGLE, tr=TR, te=TE,
-                 dummies=DUMMIES):
-    """Simple stack-of-stars: n samples per spoke, spacing 1/fov, angle from kx.
-
-    `order` has shape (readouts, 2): spoke angle in radians, then the kz integer.
-    See acquisition.radial_order. For the project's trajectory (2x oversampled,
-    from kspace.trajectory) use build_sos.
-    """
-    import acquisition
-    return build_radial_coords(acquisition.radial_coords(order, n), n, fov=fov,
-                               flip_angle=flip_angle, tr=tr, te=te, dummies=dummies)
-
-
 def build_sos(trajectory, dwell, **kwargs):
     """Radial GRE for a kspace.trajectory Trajectory of kind "sos".
 

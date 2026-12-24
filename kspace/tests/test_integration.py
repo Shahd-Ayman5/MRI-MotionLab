@@ -5,7 +5,7 @@
 import numpy as np
 import pytest
 
-from kspace import (SCENARIOS, ReadoutClock, acquire, cartesian, displacement_motion, echo_times,
+from kspace import (SCENARIOS, ReadoutClock, acquire, cartesian, place_cartesian, displacement_motion, echo_times,
                     frames_and_poses, rotation_motion, stack_of_stars)
 from kspace.providers import BlochProvider, MotionProvider, RadialSequenceMissing
 from motion import instantaneous, rotation_matrix, spin_transform
@@ -135,11 +135,11 @@ def static_scan(bloch):
 
 
 def test_I1_static_scan_equals_person2_pipeline(bloch, static_scan):
-    from acquisition import cartesian_order, to_kspace  # Bloch/acquisition.py
     from bloch import build_gre, readout_times, simulate
     from phantom import load_phantom
-    order = cartesian_order(8)
-    expected = to_kspace(simulate(build_gre(order, 8), load_phantom("T", 8)), order, 8)
+    order = cartesian(8, SCENARIOS["S9_cartesian"].ordering).order
+    signal = simulate(build_gre(order, 8), load_phantom("T", 8))
+    expected = place_cartesian(np.asarray(signal).reshape(len(order), 8), order, 8)
     np.testing.assert_array_equal(static_scan["kspace"], expected)
     np.testing.assert_allclose(static_scan["times"], readout_times(64), rtol=1e-12)
 

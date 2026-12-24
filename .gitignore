@@ -18,3 +18,7 @@ data/
 # OS files
 .DS_Store
 Thumbs.db
+
+/Bloch/plot_sequence_schematic.py
+/Bloch/plot_sequence_diagrams.py
+/Bloch/plot_sequence_diagrams_2D.py

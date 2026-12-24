@@ -6,20 +6,35 @@ import torch
 
 import _project_path  # noqa: F401  (puts the project root on sys.path)
 import validation
-from acquisition import cartesian_order, to_kspace
 from bloch import build_gre, readout_times, simulate, to_mrzero
 from config import FOV, TE, TR
 from phantom import load_phantom
-from reconstruction import reconstruct
-from run_static import expected_image
+from kspace import cartesian, place_cartesian
+from recon.cartesian import reconstruct_cartesian
+from validation import spoiled_gre_signal
 
 N = 8
+
+
+def cartesian_order(n):
+    return cartesian(n, "smooth").order
+
+
+def expected_image(phantom):
+    """Analytical spoiled-GRE signal of every voxel."""
+    maps = [getattr(phantom, k).numpy() for k in ("PD", "T1", "T2", "T2dash")]
+    mask = maps[0] > 0
+    image = np.zeros(mask.shape)
+    image[mask] = spoiled_gre_signal(*(m[mask] for m in maps))
+    return image
 
 
 def scan(phantom, order=None, **kwargs):
     order = cartesian_order(N) if order is None else order
     signal = simulate(build_gre(order, N), phantom, **kwargs)
-    return np.abs(reconstruct(to_kspace(signal, order, N)))
+    kspace = place_cartesian(np.asarray(signal).reshape(len(order), N), order, N)
+    # recon uses the orthonormal FFT: divide by N**1.5 to get the voxel signal
+    return np.abs(reconstruct_cartesian(kspace)) / N ** 1.5
 
 
 def error(a, b):
