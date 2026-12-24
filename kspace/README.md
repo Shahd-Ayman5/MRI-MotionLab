@@ -47,7 +47,7 @@ python -m kspace.run S1 S2 S3 S4 S9_cartesian --tissue U --theta 10 --axis x --n
 bloch = BlochProvider(build_radial=build_radial, sos_dwell=...)
 ```
 
-`build_radial(trajectory, dwell)` returns a PyPulseq sequence with `bloch.DUMMIES` dummy TRs,
+`build_radial(trajectory, dwell, fov=, tr=, te=, dummies=)` returns a PyPulseq sequence with `dummies` dummy TRs,
 then one readout per row of `trajectory.order`, sampled at `trajectory.coords` (1/FOV), with
 the middle sample at TE. Nothing else in this package has to change. This signature is a
 proposal: whoever writes the sequence should confirm it.

@@ -37,8 +37,8 @@ class RadialSequenceMissing(NotImplementedError):
 class BlochProvider:
     """Person 2's Bloch simulation with Person 1's phantom.
 
-    Stack-of-Stars needs `build_radial(trajectory, dwell) -> PyPulseq sequence` and
-    `sos_dwell` in seconds. Neither has a default: both are open (spec Q5).
+    Stack-of-Stars needs `build_radial(trajectory, dwell, *, fov, tr, te, dummies) ->
+    PyPulseq sequence` and `sos_dwell` in seconds. Neither has a default: both are open (spec Q5).
     """
 
     def __init__(self, build_radial=None, sos_dwell=None, dummies=None):
@@ -61,7 +61,8 @@ class BlochProvider:
     def build_sequence(self, trajectory):
         self.check_supported(trajectory.kind)
         if trajectory.kind == "sos":
-            return self.build_radial(trajectory, self.sos_dwell)
+            return self.build_radial(trajectory, self.sos_dwell, fov=self.fov,
+                                     tr=self.tr, te=self.te, dummies=self.dummies)
         return self._bloch.build_gre(trajectory.order, trajectory.n, fov=self.fov,
                                      tr=self.tr, te=self.te, dummies=self.dummies)
 

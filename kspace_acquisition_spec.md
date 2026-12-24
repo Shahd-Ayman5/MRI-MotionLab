@@ -131,7 +131,7 @@ rot = P @ R @ P.T        offset = 0
 ```
 
 - **Do not transpose `R` again.** Person 3 requires spins to move by M⁻¹ (= Rᵀ), and MRzero needs the transpose of that, which is `R`.
-- **Do not use `motion.ARRAY_TO_BLOCH` as it is.** It is a provisional identity. With it, `rot_axis='z'` rotates about simulator x. The mapping that matches the phantom is `{0: "z", 1: "y", 2: "x"}` [Q1].
+- `P` is the mapping `{0: "z", 1: "y", 2: "x"}`, the same as `motion.ARRAY_TO_BLOCH`, so each `rot_axis` label rotates about the simulator axis of the same name [Q1].
 - Checked with an off-centre blob rotated 20° about each axis: only the formula above put it at the position given by Person 3's `spin_transform` (within 0.05 voxel) [checked].
 - `offset = 0` is valid because the pilot has rotation only, and both modules rotate about voxel N/2.
 
@@ -250,7 +250,7 @@ Small case: N = 4, F = 4, 2 dummy TRs. Cartesian: 16 lines, 4 per frame. SoS: 8 
 
 | # | Question | Who | Blocks |
 |---|---|---|---|
-| Q1 | Confirm the axis mapping `{0: z, 1: y, 2: x}`. The evidence supports it, but `ARRAY_TO_BLOCH` is still marked provisional. Existing `Output/` figures used the identity, so their axis labels differ | Persons 2, 3 | S1–S8 |
+| Q1 | Axis mapping `{0: z, 1: y, 2: x}`: now used by `kspace`, `recon`, `motion.ARRAY_TO_BLOCH` and the `run_motion_*` scripts, and the `Output/` figures were regenerated with it. Persons 2 and 3 to confirm | Persons 2, 3 | S1–S8 |
 | Q2 | Which motion magnitude and axis? The proposal gives no value. Person 3 suggests 5°, `'z'` | Team | S1–S8 |
 | Q3 | Keep 200 SoS spokes (as the reference code does)? The paper reports 205 at N = 130, but its code gives 300. Any change must also change `rpf` | Persons 3, 5 | S5–S8 |
 | Q4 | Pose during the dummy TRs? Suggested: hold the frame 0 pose | Persons 2, 3 | S1–S8 |

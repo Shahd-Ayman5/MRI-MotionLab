@@ -20,8 +20,8 @@ from run_motion_from_bloch import corrupt_kspace, ifft3
 
 ROOT = Path(__file__).parent
 AXES = ("x", "y", "z")
-# rot_axis label -> array axis it rotates about (README axis quirk): z->0, y->1, x->2
-ARRAY_AXIS = {"z": 0, "y": 1, "x": 2}
+# rot_axis label -> axis of the (x, y, z) Bloch volume it rotates about
+ARRAY_AXIS = {"x": 0, "y": 1, "z": 2}
 
 
 def plane(vol, label):

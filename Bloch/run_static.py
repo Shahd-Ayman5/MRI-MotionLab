@@ -16,10 +16,13 @@ from bloch import SOS_DWELL, build_gre, build_sos, readout_times, simulate
 from config import FOV, MATRIX
 from phantom import build, to_mrzero
 from phantom.visualize import plot_maps
+from motion import readouts_per_frame
 from kspace import cartesian, place_cartesian, stack_of_stars
 from recon.cartesian import reconstruct_cartesian
 from recon.sos import reconstruct_sos
 from validation import spoiled_gre_signal
+
+FRAMES = 100   # kspace.run's default; sets the spoke count, as in kspace.pipeline.acquire
 
 
 def expected_image(phantom):
@@ -71,7 +74,7 @@ def main():
     parser.add_argument("--trajectory", choices=("cartesian", "sos"), default="cartesian")
     parser.add_argument("--ordering", choices=("smooth", "non-smooth"), default="smooth")
     parser.add_argument("--spokes", type=int, default=None,
-                        help="stack-of-stars spokes (default: Nyquist, pi/2*n)")
+                        help="stack-of-stars spokes (default: as kspace.run, 200 for n=64)")
     args = parser.parse_args()
 
     n = args.n
@@ -80,6 +83,10 @@ def main():
     name = f"{args.config}_{n}_{args.spoiling}"
     if args.trajectory == "sos":
         name += "_sos"
+    if args.ordering == "non-smooth":
+        name += "_nonsmooth"
+    if args.trajectory == "sos" and args.spokes:
+        name += f"_{args.spokes}spokes"
 
     maps = build(args.config, n)
     print(maps)
@@ -88,7 +95,7 @@ def main():
 
     start = time.time()
     if args.trajectory == "sos":
-        spokes = args.spokes or int(np.ceil(np.pi / 2 * n))
+        spokes = args.spokes or readouts_per_frame("sos", n, FRAMES) * FRAMES
         trajectory = stack_of_stars(n, args.ordering, spokes)
         seq = build_sos(trajectory, SOS_DWELL)
     else:

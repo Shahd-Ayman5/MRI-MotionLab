@@ -11,8 +11,8 @@ TR = 8 ms, TE = 2 ms, flip angle = 15°.
 | *(phantom)* | Person 1's module, now at `../phantom/`: `load_phantom("U" or "T")` returns the paper's Shepp-Logan as an MRzero phantom |
 | `_project_path.py` | Puts the project root on `sys.path`, so `import phantom` works from this folder |
 | `bloch.py` | Person 2's module: GRE sequence, spoiling and signal simulation |
-| `acquisition.py` | Stand-in for Person 4: Cartesian readout order and k-space sorting |
-| `reconstruction.py` | Stand-in for Person 5: inverse FFT |
+| *(acquisition)* | Person 4's module, `../kspace/`: trajectories and k-space sorting |
+| *(reconstruction)* | Person 5's module, `../recon/` |
 | `run_static.py` | Runs a static scan, saves the data and the images |
 | `validation.py` | Compares MRzero with the analytical Bloch solutions, saves one figure |
 | `test_bloch.py` | Automatic tests |
@@ -73,16 +73,19 @@ graph calculation gave the same value, so this is a physical effect and not a bu
 ## Integration
 
 ```python
-from acquisition import cartesian_order, to_kspace   # Person 4 replaces this
+import _project_path                             # project root on sys.path
 from bloch import build_gre, simulate, readout_times
 from phantom import load_phantom                     # Person 1's package, ../phantom/
-from reconstruction import reconstruct               # Person 5 replaces this
+from kspace import cartesian, place_cartesian        # Person 4's package, ../kspace/
+from recon.cartesian import reconstruct_cartesian    # Person 5's package, ../recon/
 
 phantom = load_phantom("T")
-order = cartesian_order()
+n = 64
+order = cartesian(n, "smooth").order
 phantom.phantom_motion = motion                  # Person 3, optional
 signal = simulate(build_gre(order), phantom)
-image = reconstruct(to_kspace(signal, order))
+kspace = place_cartesian(signal.reshape(len(order), n), order, n)
+image = reconstruct_cartesian(kspace) / n ** 1.5   # voxel signal units
 ```
 
 **Person 1 (phantom).** Done: `../phantom/` (see its README). `load_phantom` returns an

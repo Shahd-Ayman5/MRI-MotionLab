@@ -240,6 +240,17 @@ def test_T7_clock_equals_mrzero_accumulation(bloch):
     assert abs(starts[-1] - 13099 * 8e-3) > 8e-3  # drifts by more than one TR
 
 
+def test_sos_sequence_uses_the_provider_settings(bloch):
+    """The clock assumes the provider's TR and dummies, so the radial sequence must use them."""
+    provider = BlochProvider(bloch._bloch.build_sos, bloch._bloch.SOS_DWELL, dummies=5)
+    provider.tr = 10e-3
+    trajectory = stack_of_stars(8, "smooth", 2)
+    durations = provider.tr_durations(provider.build_sequence(trajectory))
+    assert len(durations) == 5 + trajectory.n_readouts
+    # MRzero ends the last TR after its final sample
+    np.testing.assert_allclose(durations[:-1], 10e-3, rtol=1e-4)
+
+
 def test_sos_reports_the_missing_sequence(bloch):
     with pytest.raises(RadialSequenceMissing, match="Q5"):
         acquire(SCENARIOS["S5"], bloch, n=8, frames=FRAMES, tissue="U", theta=5, rot_axis="x")

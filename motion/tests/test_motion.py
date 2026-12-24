@@ -190,6 +190,24 @@ def test_U14_rotation_direction():
             assert np.array_equal(T.bloch_to_array(b, mp), got)
 
 
+@pytest.mark.parametrize("axis", ["x", "y", "z"])
+def test_bloch_script_rotates_like_kspace(axis):
+    """run_motion_from_bloch.move and kspace must agree on every rot_axis label."""
+    from kspace.sync import AXIS_FLIP
+    from run_motion_from_bloch import move
+    n = 24
+    grid = np.stack(np.meshgrid(*[np.arange(n) - n // 2] * 3, indexing="ij"), axis=-1)
+    start = np.array([4.0, 2.0, -3.0])
+    blob = np.exp(-((grid - start) ** 2).sum(-1) / 4.5).astype(complex)
+    pose = instantaneous(20, axis).poses[-1]
+    moved = np.abs(move(blob, pose))
+    got = (moved[..., None] * grid).sum((0, 1, 2)) / moved.sum()
+    expected = start @ (AXIS_FLIP @ T.rotation_matrix(*pose[3:]) @ AXIS_FLIP.T)
+    np.testing.assert_allclose(got, expected, atol=0.02)
+    label = "xyz".index(axis)
+    assert abs(got[label] - start[label]) < 0.02   # the named axis stays fixed
+
+
 def test_U16_translation():
     shape = (32, 32, 32)
     p = np.array([10.0, 11.0, 12.0])

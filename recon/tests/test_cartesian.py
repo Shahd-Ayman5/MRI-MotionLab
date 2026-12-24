@@ -1,5 +1,4 @@
 """recon.cartesian. NumPy only; uses Person 2's saved static scans read-only."""
-import importlib.util
 from pathlib import Path
 
 import numpy as np
@@ -10,15 +9,6 @@ from recon.cartesian import centred_ifft, reconstruct_cartesian
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = {n: ROOT / f"Bloch/outputs/static_U_{n}_ideal.npz" for n in (16, 32)}
 STATIC_T32 = ROOT / "Bloch/outputs/static_T_32_ideal.npz"
-
-
-def person2_reconstruct():
-    """Bloch/reconstruction.reconstruct, loaded from its file without changing sys.path."""
-    spec = importlib.util.spec_from_file_location("person2_reconstruction",
-                                                  ROOT / "Bloch/reconstruction.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.reconstruct
 
 
 def centred_fft(volume):
@@ -36,15 +26,8 @@ def spoiled_gre(pd, t1, t2, t2dash, flip=15.0, tr=8e-3, te=2e-3):
     return out
 
 
-@pytest.mark.parametrize("n", [16, 32])
-def test_equals_person2_reconstruct_times_n_to_1_5(n):
-    kspace = np.load(STATIC[n])["kspace"]
-    ours = reconstruct_cartesian(kspace)
-    np.testing.assert_allclose(ours, person2_reconstruct()(kspace) * n ** 1.5,
-                               rtol=1e-5, atol=1e-6 * np.abs(ours).max())
-
-
-@pytest.mark.parametrize("path", [STATIC[32], STATIC_T32], ids=["U32", "T32"])
+@pytest.mark.parametrize("path", [STATIC[16], STATIC[32], STATIC_T32],
+                         ids=["U16", "U32", "T32"])
 def test_static_image_matches_analytical_signal(path):
     """Same check as Person 2's T1 test: NRMSE against the analytical image < 2 %."""
     d = np.load(path)

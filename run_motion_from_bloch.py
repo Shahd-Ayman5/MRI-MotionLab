@@ -32,10 +32,16 @@ def fft3(x):
 
 
 def move(volume, pose):
-    """Complex volume moved by M^-1 (see motion/README.md); real/imag interpolated separately."""
-    M = pose_to_matrix(pose, volume.shape)
-    return (ndimage.affine_transform(volume.real, M, order=1)
-            + 1j * ndimage.affine_transform(volume.imag, M, order=1))
+    """Complex volume (x, y, z) moved by M^-1 (see motion/README.md).
+
+    Poses act on (z, y, x) arrays, so transpose, move and transpose back, as kspace and
+    recon do. Real and imaginary parts are interpolated separately.
+    """
+    zyx = volume.transpose(2, 1, 0)
+    M = pose_to_matrix(pose, zyx.shape)
+    moved = (ndimage.affine_transform(zyx.real, M, order=1)
+             + 1j * ndimage.affine_transform(zyx.imag, M, order=1))
+    return moved.transpose(2, 1, 0)
 
 
 def corrupt_kspace(kspace, order, profile):

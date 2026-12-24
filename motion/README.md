@@ -19,8 +19,11 @@ Run tests from the project folder: `python -m pytest motion`.
 | `'y'` | `ry` (4) | 1 |
 | `'x'` | `rz` (5) | 2 |
 
+Poses act on `(z, y, x)` arrays, so each label rotates about the simulator axis of the same name.
+Bloch volumes are `(x, y, z)`: transpose them before applying a pose. `transforms.ARRAY_TO_BLOCH`
+= `{0: "z", 1: "y", 2: "x"}` holds this mapping, the same as `kspace.sync.AXIS_FLIP`.
+
 ## Open items
-- `transforms.ARRAY_TO_BLOCH` is a **provisional identity**; confirm with the Bloch/k-space owners.
 - Ground truth for tests is `motion/tests/reference.py` (verbatim spec Appendix B). Not checked against the
   GitLab repo itself, only against the spec's copy.
 - Interpolation: the reference calls `affine_transform` with scipy's default `order=3`; `apply_pose_volume`

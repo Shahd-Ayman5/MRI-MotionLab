@@ -6,9 +6,9 @@ rx/ry/rz rotate about array axis 0/1/2.  R = Rz @ Ry @ Rx (right-handed).
 import numpy as np
 from scipy import ndimage
 
-# Array axis -> simulator axis.  PROVISIONAL (identity): must be confirmed with the
-# Bloch / k-space owners using the axis order the phantom has when loaded in the simulator.
-ARRAY_TO_BLOCH = {0: "x", 1: "y", 2: "z"}
+# Array axis -> simulator axis: poses act on (z, y, x) arrays, the simulator uses (x, y, z).
+# Same mapping as kspace.sync.AXIS_FLIP.
+ARRAY_TO_BLOCH = {0: "z", 1: "y", 2: "x"}
 _BLOCH_INDEX = {"x": 0, "y": 1, "z": 2}
 
 

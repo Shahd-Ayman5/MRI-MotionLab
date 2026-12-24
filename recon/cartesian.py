@@ -6,8 +6,7 @@ SigPy's centred, orthonormal inverse FFT is
 (sigpy/fourier.py, ``ifft`` and ``_ifftc``). Orthonormal scaling keeps the image in
 the units of the authors' images (about the phantom's PD for Original data).
 
-Person 2's stand-in ``Bloch/reconstruction.reconstruct`` uses NumPy's default
-1/N^3 scaling instead; the two differ by exactly N^(3/2) (tested).
+Divide by N^(3/2) to get the voxel signal (NumPy's default 1/N^3 scaling).
 """
 import numpy as np
 

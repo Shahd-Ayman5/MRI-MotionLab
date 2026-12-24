@@ -19,6 +19,7 @@ import _project_path  # noqa: F401
 from bloch import SOS_DWELL, build_radial_coords, build_sos, simulate
 from kspace import stack_of_stars
 from kspace.trajectory import spoke_angles
+from motion import readouts_per_frame
 from phantom import build, to_mrzero
 from recon.sos import reconstruct_sos
 
@@ -35,7 +36,7 @@ def main():
     folder.mkdir(exist_ok=True)
 
     # --- Bloch simulation with the radial sequence ---
-    spokes = args.spokes or int(np.ceil(np.pi / 2 * n))
+    spokes = args.spokes or readouts_per_frame("sos", n, 100) * 100   # as kspace.run
     trajectory = stack_of_stars(n, args.ordering, spokes)
     order, k = trajectory.order, trajectory.coords    # order: (spoke, kz); k: (readouts, S, 3)
     seq = build_sos(trajectory, SOS_DWELL)

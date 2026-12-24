@@ -65,8 +65,8 @@ So the reference treats array axis 0 as "z". Copy this mapping exactly and keep 
 label `rot_axis` with the reference meaning. Unit test U2 fixes it.
 
 **Alignment with the Bloch simulator:** write one explicit table in `transforms.py`,
-`ARRAY_TO_BLOCH = {0: ?, 1: ?, 2: ?}`, which gives the array axis → simulator axis (x/y/z).
-Fill it in with the Bloch/k-space owners, using the axis order the phantom has when it is loaded into the simulator.
+`ARRAY_TO_BLOCH = {0: "z", 1: "y", 2: "x"}`, which gives the array axis → simulator axis (x/y/z).
+It matches `kspace.sync.AXIS_FLIP` and the axis order the phantom has in the simulator.
 Every conversion between the two systems must go through this table (test U14).
 
 ### Realistic motion (separate code path — do not reuse the synthetic path)
