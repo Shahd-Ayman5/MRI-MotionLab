@@ -1,0 +1,2 @@
+protocol,candidate_pipeline,n,pairs_compared,pairs_agreeing,criterion_applies,sc3_met
+C,bloch,64,2,2,True,False

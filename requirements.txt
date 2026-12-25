@@ -1,0 +1,19 @@
+# MRI-MotionLab - one environment for all five workstreams (Python 3.12).
+# Exact versions verified together: requirements-lock.txt. Setup: ENVIRONMENT.md.
+#
+# Bloch simulation (Person 2) and phantom export (Person 1).
+# MRzeroCore pulls in torch, pypulseq and pydisseqt. The proposal cites MRzeroCore 1.4.0.
+MRzeroCore==1.4.0
+# Original-pipeline baseline (Person 5): the authors' SigPy reconstruction
+sigpy==0.1.27
+numba
+pywavelets
+# Shared numerics, metrics, figures and tables
+numpy
+scipy
+scikit-image
+matplotlib
+pandas
+# Tests and memory profiling
+pytest
+psutil

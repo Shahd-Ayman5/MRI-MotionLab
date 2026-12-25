@@ -38,8 +38,8 @@ python -m kspace.run S1 S2 S3 S4 S9_cartesian --tissue U --theta 10 --axis x --n
 
 - Cartesian files have `kspace` (kx, ky, kz), centred, ready for the inverse FFT.
 - Stack-of-Stars files have no `kspace`. Grid `signal` at `coords` (units of 1/FOV), and use
-  `valid`: where it is False, MRzero returns no signal. Excluding those samples in both
-  approaches is recommended but not yet confirmed (Q6).
+  `valid`: where it is False, MRzero returns no signal. Reconstruction leaves those samples
+  out in both approaches (Q6, resolved: `recon/sos.py`, Protocol C).
 
 ## Adding the radial GRE sequence
 

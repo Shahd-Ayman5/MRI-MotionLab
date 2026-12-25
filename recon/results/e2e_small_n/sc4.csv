@@ -1,0 +1,17 @@
+protocol,scenario,trajectory,ordering,motion,tissue,n,candidate_pipeline,ssim,static_floor_ssim,ssim_minus_floor,ssim_at_least_085,not_substantially_lower,role,criterion_applies
+C,S1,cartesian,smooth,instantaneous,U,16,mock,0.9402850937458861,0.9999999999999885,-0.05971490625410236,True,undefined threshold: team to judge,SC4,False
+C,S2,cartesian,smooth,drift,U,16,mock,0.9523693880991876,0.9999999999999885,-0.04763061190080087,True,undefined threshold: team to judge,SC4,False
+C,S3,cartesian,non-smooth,instantaneous,U,16,mock,0.9403820748271595,0.9999999999999885,-0.059617925172828934,True,undefined threshold: team to judge,SC4,False
+C,S4,cartesian,non-smooth,drift,U,16,mock,0.9677410670523152,0.9999999999999885,-0.032258932947673236,True,undefined threshold: team to judge,SC4,False
+C,S5,sos,smooth,instantaneous,U,16,mock,0.917714907925233,0.9999999728460874,-0.08228506492085441,True,undefined threshold: team to judge,SC4,False
+C,S6,sos,smooth,drift,U,16,mock,0.936707531638751,0.9999999728460874,-0.06329244120733646,True,undefined threshold: team to judge,SC4,False
+C,S7,sos,non-smooth,instantaneous,U,16,mock,0.9293621970634499,0.9999999730905776,-0.07063777602712773,True,undefined threshold: team to judge,SC4,False
+C,S8,sos,non-smooth,drift,U,16,mock,0.9754984945907107,0.9999999730905776,-0.024501478499866947,True,undefined threshold: team to judge,SC4,False
+C,S1,cartesian,smooth,instantaneous,U,32,mock,0.9458444059427579,0.9999999999999654,-0.05415559405720749,True,undefined threshold: team to judge,SC4,False
+C,S2,cartesian,smooth,drift,U,32,mock,0.9521949221150081,0.9999999999999654,-0.04780507788495725,True,undefined threshold: team to judge,SC4,False
+C,S3,cartesian,non-smooth,instantaneous,U,32,mock,0.9569018792727237,0.9999999999999654,-0.04309812072724162,True,undefined threshold: team to judge,SC4,False
+C,S4,cartesian,non-smooth,drift,U,32,mock,0.966713129979597,0.9999999999999654,-0.03328687002036834,True,undefined threshold: team to judge,SC4,False
+C,S5,sos,smooth,instantaneous,U,32,mock,0.9398503307647926,0.9999999466374228,-0.060149615872630124,True,undefined threshold: team to judge,SC4,False
+C,S6,sos,smooth,drift,U,32,mock,0.9496088924885343,0.9999999466374228,-0.05039105414888845,True,undefined threshold: team to judge,SC4,False
+C,S7,sos,non-smooth,instantaneous,U,32,mock,0.9499301263172911,0.9999996643381887,-0.05006953802089753,True,undefined threshold: team to judge,SC4,False
+C,S8,sos,non-smooth,drift,U,32,mock,0.9673513748244363,0.9999996643381887,-0.032648289513752315,True,undefined threshold: team to judge,SC4,False

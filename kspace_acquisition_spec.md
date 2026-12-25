@@ -253,8 +253,8 @@ Small case: N = 4, F = 4, 2 dummy TRs. Cartesian: 16 lines, 4 per frame. SoS: 8 
 | Q1 | Axis mapping `{0: z, 1: y, 2: x}`: now used by `kspace`, `recon`, `motion.ARRAY_TO_BLOCH` and the `run_motion_*` scripts, and the `Output/` figures were regenerated with it. Persons 2 and 3 to confirm | Persons 2, 3 | S1–S8 |
 | Q2 | Which motion magnitude and axis? The proposal gives no value. Person 3 suggests 5°, `'z'` | Team | S1–S8 |
 | Q3 | Keep 200 SoS spokes (as the reference code does)? The paper reports 205 at N = 130, but its code gives 300. Any change must also change `rpf` | Persons 3, 5 | S5–S8 |
-| Q4 | Pose during the dummy TRs? Suggested: hold the frame 0 pose | Persons 2, 3 | S1–S8 |
-| Q5 | Who writes the radial GRE sequence, and with which dwell time? | Persons 2, 4 | S5–S8 |
-| Q6 | How should reconstruction handle the zeroed SoS spoke ends? | Person 5 | S5–S8 reconstruction |
-| Q7 | Which trajectory does S9 use? Each motion image is compared with a motion-free image, so Cartesian and SoS may each need one, both stored under S9 | Team, Person 5 | S9 |
+| Q4 | Pose during the dummy TRs. **Implemented as suggested:** `ReadoutClock.readout_at` maps dummy TRs to readout 0, so they hold the frame 0 pose. Persons 2 and 3 to confirm | Persons 2, 3 | S1–S8 |
+| Q5 | **Resolved in code:** Person 2's `bloch.build_sos` with `bloch.SOS_DWELL` = 10 µs (the 2x-oversampled spokes keep the Cartesian gradient), wired in by `kspace/run.py` | Persons 2, 4 | — |
+| Q6 | **Resolved (Person 5):** the invalid samples are left out of the least-squares problem in both pipelines (Protocol C, `recon/sos.py`). Protocol F keeps every sample, as the authors do. Effect measured in `recon/VALIDATION.md` (V5) | Person 5 | — |
+| Q7 | **Resolved:** S9 is stored as three files, `S9_cartesian`, `S9_sos_smooth` and `S9_sos_nonsmooth`; every motion scenario is compared with the one of its own trajectory and ordering (`recon/evaluate.py`, `STATIC_OF`) | Team, Person 5 | — |
 | Q8 | Run the scenarios with tissue Config U, Config T, or both? SC4 needs U; the exploratory comparison needs both | Team | Final runs |

@@ -1,0 +1,3 @@
+protocol,candidate_pipeline,n,pairs_compared,pairs_agreeing,criterion_applies,sc3_met
+C,mock,16,4,3,False,
+C,mock,32,4,3,False,
