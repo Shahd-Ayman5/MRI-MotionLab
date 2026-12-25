@@ -1,6 +1,6 @@
 # recon/ — validation record
 
-Person 5 (reconstruction and evaluation). Everything here was run at n = 16 and 32. No 64³ experiment has been run.
+Person 5 (reconstruction and evaluation). Everything here was run at n = 16 and 32. For 64³ see [EXPERIMENTS.md](../EXPERIMENTS.md).
 
 ## Two protocols, kept separate
 
@@ -17,7 +17,7 @@ Every reconstruction and every result row carries `protocol`, `pipeline`, the me
 
 ## Environment
 
-- Venv: `C:\Users\lenovo\.venvs\mri-motionlab`
+- Environment: at first a recon-only venv (SigPy, no MRzero); now the unified one in [ENVIRONMENT.md](../ENVIRONMENT.md)
 - Versions: Python 3.12, SigPy 0.1.27, NumPy 2.5.5, Numba 0.68.1, PyWavelets 1.10.0, SciPy 1.18.1, scikit-image 0.26.0, matplotlib 3.11.2, pytest 9.2.0
 - SigPy 0.1.23, the version the authors pinned, cannot be imported with NumPy ≥ 1.24 (it uses `np.float`, `np.complex` and `np.long`).
 - On every function the reconstruction uses, 0.1.27 is the same code as 0.1.23 (AST comparison).
@@ -122,5 +122,5 @@ For Config U, the static calibration floor is essentially perfect.
 - **Mask:** built from the instantaneous and drift profiles for `--theta`, `--axis` and the frame count, so it is the same whichever scenarios are selected.
 - **Output:** `recon/results/runs/<name>/`. `run.json` records the versions, the reconstruction parameters, the metric definitions (`nrmse_mask` PRIMARY, `nrmse_fov` SECONDARY, whole FOV), the normalisation (s = 1/P99 of the static image inside the head mask; α fitted once on the static pair) and the data provenance.
 - **Overwriting:** off by default. `--overwrite` replaces only a folder that `recon.run` wrote.
-- **Tests** (`tests/test_run.py`): the command line reproduces the stored small-N results above to 1e-9 relative (Protocol F, Protocol C on Original, and Protocol C mock-vs-Original). Mock data written as Person 4 files give the same numbers as the in-memory mock.
-- **Not tested:** `--source files` has been tested only with mock data in Person 4's file format. It has not been run on real Bloch files.
+- **Tests** (`tests/test_run.py`): the command line reproduces, to 1e-9 relative, an oracle the test computes itself from the modules (`protocols` + `evaluate`) for Protocol F, Protocol C on Original, and Protocol C mock-vs-Original, at N = 16 with 8 frames. The test no longer reads the stored CSVs: those were never committed, so a fresh clone could not run it. Mock data written as Person 4 files give the same numbers as the in-memory mock.
+- **`--source files`:** tested with mock data in Person 4's file format, and run on real Bloch files at n = 16 and 32 ([EXPERIMENTS.md](../EXPERIMENTS.md)).

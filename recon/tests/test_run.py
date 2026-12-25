@@ -1,29 +1,69 @@
 """recon.run: the command line. Small sizes only (n = 16).
 
-Argument checks need no SigPy. The runs need SigPy and are compared with the stored
-small-N results (recon/results/e2e_small_n), which were computed with the same modules
-from the same data, so the command line must reproduce them exactly.
+Argument checks need no SigPy. The runs need SigPy and are compared with an oracle
+computed here directly from the recon modules (no command line, no stored files): the
+command line must reproduce it exactly. The oracle builds its mask from the
+acquisitions' own per-readout poses, the command line from the motion profiles, so the
+comparison also checks that the two masks agree.
 """
+import functools
 import json
 from importlib.util import find_spec
-from pathlib import Path
 
 import numpy as np
 import pytest
 
 from recon import io, run
 
-ROOT = Path(__file__).resolve().parents[2]
-E2E = ROOT / "recon" / "results" / "e2e_small_n"
 needs_sigpy = pytest.mark.skipif(find_spec("sigpy") is None, reason="needs SigPy")
-SMALL = ["--n", "16", "--frames", "8", "--theta", "10", "--axis", "x"]   # the e2e settings
+SMALL = ["--n", "16", "--frames", "8", "--theta", "10", "--axis", "x"]
+N, FRAMES, THETA, AXIS = 16, 8, 10.0, "x"
 
 
-def stored(table, **match):
-    rows = [r for r in io.read_rows(E2E / f"{table}.csv")
-            if all(r[k] == str(v) for k, v in match.items())]
-    assert len(rows) == 1, (table, match, len(rows))
-    return rows[0]
+@functools.lru_cache(maxsize=None)
+def _mask_and_head():
+    from recon import baseline, masks
+    pd = baseline.authors_pd(N)
+    poses = [baseline.original_scenario(name, N, FRAMES, THETA, AXIS).poses for name in ("S1", "S2")]
+    return masks.evaluation_mask(pd, poses), masks.head(pd)
+
+
+def _acquisitions(name, source):
+    from kspace import SCENARIOS, acquire
+    from kspace.tests.mocks import FourierBloch
+    from recon import baseline
+    moving = SCENARIOS[name].motion != "static"
+    theta, axis = (THETA, AXIS) if moving else (None, None)
+    if source == "original":
+        return None, baseline.original_scenario(name, N, FRAMES, theta, axis)
+    mock = io.from_dict(acquire(SCENARIOS[name], FourierBloch(baseline.authors_pd(N)), n=N,
+                                tissue="U", theta=theta, rot_axis=axis, frames=FRAMES), "mock")
+    return mock, baseline.original_acquisition(mock)
+
+
+@functools.lru_cache(maxsize=None)
+def oracle(protocol, source, name):
+    """{"within": {pipeline: row}, "cross": row or None} for one motion scenario."""
+    from kspace import SCENARIOS
+    from recon import evaluate, protocols
+    mask, head = _mask_and_head()
+    static = evaluate.STATIC_OF[(SCENARIOS[name].trajectory, SCENARIOS[name].ordering)]
+    recon = {}
+    for key in (name, static):
+        cand, orig = _acquisitions(key, source)
+        if protocol == "F":
+            recon["original", key] = protocols.run_faithful(orig)
+        elif cand is None:
+            recon["original", key] = protocols.run_fair(orig)
+        else:
+            recon["mock", key], recon["original", key] = protocols.run_fair_pair(cand, orig)
+    pipelines = sorted({p for p, _ in recon})
+    within = {p: evaluate.within(recon[p, name], recon[p, static], mask, head) for p in pipelines}
+    cross = None
+    if "mock" in pipelines:
+        cross = evaluate.cross(recon["mock", name], recon["original", name],
+                               recon["mock", static], recon["original", static], mask, head)
+    return {"within": within, "cross": cross}
 
 
 # ---- argument checks (no SigPy) ----
@@ -40,7 +80,9 @@ def test_bad_arguments_are_refused(argv, message, capsys):
     assert message in capsys.readouterr().err
 
 
-def test_statics_are_added_and_output_is_named(tmp_path):
+def test_statics_are_added_and_output_is_named(tmp_path, monkeypatch):
+    # an empty results folder: real runs with these names may exist in the repository
+    monkeypatch.setattr(run, "RESULTS", tmp_path / "runs")
     args = run.parse(["--protocol", "F", "--scenarios", "S5", "S3", *SMALL])
     assert args.names == ["S3", "S5", "S9_cartesian", "S9_sos_smooth"]
     assert args.added_statics == ["S9_cartesian", "S9_sos_smooth"]
@@ -66,13 +108,13 @@ def test_existing_output_is_protected(tmp_path, capsys):
 
 # ---- runs (SigPy) ----
 @needs_sigpy
-def test_protocol_F_reproduces_the_stored_small_n_results(tmp_path):
+def test_protocol_F_reproduces_the_module_oracle(tmp_path):
     out = run.main(["--protocol", "F", "--scenarios", "S5", "S2", *SMALL,
                     "--out", str(tmp_path / "F")])
     rows = io.read_rows(out / "within.csv")
     assert {r["protocol"] for r in rows} == {"F"} and {r["pipeline"] for r in rows} == {"original"}
     for r in rows:
-        ref = stored("within", protocol="F", pipeline="original", n=16, scenario=r["scenario"])
+        ref = oracle("F", "original", r["scenario"])["within"]["original"]
         for key in ("nrmse_mask", "nrmse_fov", "ssim_mask", "scale_s", "mask_voxels"):
             assert float(r[key]) == pytest.approx(float(ref[key]), rel=1e-9, abs=0), key
         assert r["primary_metric"] == "nrmse_mask" and "whole FOV" in r["secondary_metric"]
@@ -102,7 +144,7 @@ def test_protocol_C_original_only(tmp_path):
     rows = io.read_rows(out / "within.csv")
     assert {(r["protocol"], r["pipeline"]) for r in rows} == {("C", "original")}
     for r in rows:
-        ref = stored("within", protocol="C", pipeline="original", n=16, scenario=r["scenario"])
+        ref = oracle("C", "original", r["scenario"])["within"]["original"]
         assert float(r["nrmse_mask"]) == pytest.approx(float(ref["nrmse_mask"]), rel=1e-9, abs=0)
         assert float(r["ssim_mask"]) == pytest.approx(float(ref["ssim_mask"]), rel=1e-9, abs=0)
     _, meta = io.load_reconstruction(out / "images" / "original_S7.npz")
@@ -121,7 +163,7 @@ def test_protocol_C_mock_and_person4_files_give_the_same_results(tmp_path):
                     "--out", str(tmp_path / "mock")])
     cross = {r["scenario"]: r for r in io.read_rows(out / "cross.csv")}
     assert set(cross) == {"S5", "S9_sos_smooth"}
-    ref = stored("cross", n=16, scenario="S5")
+    ref = oracle("C", "mock", "S5")["cross"]
     for key in ("nrmse_mask", "nrmse_fov", "ssim_mask", "alpha_static", "scale_s_original"):
         assert float(cross["S5"][key]) == pytest.approx(float(ref[key]), rel=1e-9, abs=0), key
     sc4 = io.read_rows(out / "sc4.csv")

@@ -1,0 +1,9 @@
+protocol,n,trajectory,motion,F_nrmse_smooth,F_nrmse_nonsmooth,F_worse,C_nrmse_smooth,C_nrmse_nonsmooth,C_worse,same_ranking
+"F vs C (consistency check, Original only)",16,cartesian,instantaneous,0.640964099285496,0.6452729922129923,non-smooth,0.6409641047541269,0.6452729976339066,non-smooth,True
+"F vs C (consistency check, Original only)",16,cartesian,drift,0.4912518797898095,0.3385967837148605,smooth,0.4912518821880511,0.3385967908191244,smooth,True
+"F vs C (consistency check, Original only)",16,sos,instantaneous,0.6437367880536723,0.6315547229656903,smooth,0.6677786315245616,0.6372688051765516,smooth,True
+"F vs C (consistency check, Original only)",16,sos,drift,0.39703952243853885,0.3158344648686141,smooth,0.4179842343777056,0.31363551167853787,smooth,True
+"F vs C (consistency check, Original only)",32,cartesian,instantaneous,0.5855768689441928,0.5857010539081757,non-smooth,0.5855768693540823,0.5857010530038381,non-smooth,True
+"F vs C (consistency check, Original only)",32,cartesian,drift,0.4741212685403114,0.41681027652304603,smooth,0.47412126935575527,0.41681027989549263,smooth,True
+"F vs C (consistency check, Original only)",32,sos,instantaneous,0.5985389402859763,0.5739681446908408,smooth,0.6190811049587085,0.5731455164780179,smooth,True
+"F vs C (consistency check, Original only)",32,sos,drift,0.5015139525025322,0.39951315116780134,smooth,0.5274569827371318,0.3943079740351257,smooth,True

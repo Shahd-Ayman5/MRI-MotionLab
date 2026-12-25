@@ -66,9 +66,10 @@ graph calculation gave the same value, so this is a physical effect and not a bu
   total PD, against the analytical solutions.
 - **Static scan, configuration T, 32³:** 0.12 % NRMSE between the reconstructed image and the
   analytical spoiled-GRE image. It ran in about 30 s.
-- **64³ scans: not completed yet.** The first attempts ran out of memory. `simulate` now works
-  on groups of 8000 voxels to limit this, but no full 64³ run has finished since. Run one scan
-  at a time, and lower `VOXELS_PER_GROUP` in `bloch.py` if memory still runs out.
+- **64³ scans: working.** The first attempts ran out of memory. With `simulate` working on
+  groups of 8000 voxels, the static Cartesian scan (configuration U) finished in 12 min with a
+  peak of 0.9 GB on a 2-core, 12 GB laptop, 0.34 % NRMSE against the analytical image. The
+  same scan with motion (S1) took 18 min. Measurements: `EXPERIMENTS.md`. Run one scan at a time.
 
 ## Integration
 

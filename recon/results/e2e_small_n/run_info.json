@@ -1,0 +1,51 @@
+{
+ "sizes": [
+  16,
+  32
+ ],
+ "frames": 8,
+ "theta": 10.0,
+ "rot_axis": "x",
+ "environment": {
+  "python": "3.12.5",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "sigpy": "0.1.27",
+  "numba": "0.68.1",
+  "skimage": "0.26.0",
+  "matplotlib": "3.11.2"
+ },
+ "seconds": 1093,
+ "notes": [
+  "mock = Person 4 FourierBloch through kspace.acquire: no Bloch physics",
+  "legacy = Person 2 static Cartesian Bloch files, not Person 4 acquisitions",
+  "SC3/SC4 rows are flagged criterion_applies=False: not Bloch, not 64^3",
+  "no 64^3 experiment was run"
+ ],
+ "log": [
+  "n=16 S1: 0.7 s",
+  "n=16 S2: 0.4 s",
+  "n=16 S3: 0.2 s",
+  "n=16 S4: 0.3 s",
+  "n=16 S5: 12.8 s",
+  "n=16 S6: 9.8 s",
+  "n=16 S7: 9.7 s",
+  "n=16 S8: 9.7 s",
+  "n=16 S9_cartesian: 0.2 s",
+  "n=16 S9_sos_smooth: 10.2 s",
+  "n=16 S9_sos_nonsmooth: 10.2 s",
+  "n=16 done, 97 s",
+  "n=32 S1: 17.1 s",
+  "n=32 S2: 16.5 s",
+  "n=32 S3: 16.0 s",
+  "n=32 S4: 16.7 s",
+  "n=32 S5: 136.5 s",
+  "n=32 S6: 133.3 s",
+  "n=32 S7: 161.7 s",
+  "n=32 S8: 158.5 s",
+  "n=32 S9_cartesian: 15.9 s",
+  "n=32 S9_sos_smooth: 166.1 s",
+  "n=32 S9_sos_nonsmooth: 138.1 s",
+  "n=32 done, 1093 s"
+ ]
+}

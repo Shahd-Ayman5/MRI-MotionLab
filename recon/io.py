@@ -154,7 +154,7 @@ def from_dict(data, pipeline, source=""):
                       frame=np.asarray(data["frame"]), poses=np.asarray(data["poses"], float),
                       pd=np.asarray(data["PD"]), meta=meta, pipeline=pipeline,
                       kspace=None if data.get("kspace") is None else np.asarray(data["kspace"]),
-                      source=str(source))
+                      source=_relative(source))
     return check(acq)
 
 
@@ -177,6 +177,12 @@ def load_legacy_static(path, tissue=None):
             raise ValueError(f"{path.name}: only Person 2's Cartesian static files are supported")
         data = {k: file[k] for k in file.files}
     n = data["kspace"].shape[0]
+    if np.shape(data["signal"]) != (n * n, n):
+        # run_static.py --trajectory sos writes static_*_sos.npz with spoke signals and an
+        # FFT of the reconstructed image as "kspace"; it has no coords or valid mask.
+        raise ValueError(f"{path.name}: looks like a Stack-of-Stars static file (signal shape "
+                         f"{np.shape(data['signal'])}); only Cartesian static files are supported. "
+                         "Use Person 4's S9_sos_* acquisition (python -m kspace.run) instead.")
     if tissue is None:
         parts = path.stem.split("_")             # static_U_32_ideal
         tissue = parts[1] if len(parts) > 2 and parts[1] in ("U", "T") else None
@@ -193,8 +199,17 @@ def load_legacy_static(path, tissue=None):
     acq = Acquisition(signal=data["signal"], coords=coords, valid=np.ones((R, n), bool),
                       order=order, frame=np.zeros(R, np.int64), poses=np.zeros((R, 6)),
                       pd=data["PD"], meta=meta, pipeline="bloch", kspace=data["kspace"],
-                      source=path.as_posix())
+                      source=_relative(path))
     return check(acq)
+
+
+def _relative(source):
+    """Files inside the project by their path from its root, so no local path is saved."""
+    root = Path(__file__).resolve().parents[1]
+    path = Path(source)
+    if path.is_absolute() and path.is_relative_to(root):
+        return path.relative_to(root).as_posix()
+    return str(source)
 
 
 def _plain(value):

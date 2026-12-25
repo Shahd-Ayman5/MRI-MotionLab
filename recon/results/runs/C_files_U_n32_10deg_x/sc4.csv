@@ -1,0 +1,9 @@
+protocol,scenario,trajectory,ordering,motion,tissue,n,candidate_pipeline,ssim,static_floor_ssim,ssim_minus_floor,ssim_at_least_085,not_substantially_lower,role,criterion_applies
+C,S1,cartesian,smooth,instantaneous,U,32,bloch,0.9458327131851523,0.9999963340957229,-0.05416362091057059,True,undefined threshold: team to judge,SC4,False
+C,S2,cartesian,smooth,drift,U,32,bloch,0.9521872569196439,0.9999963340957229,-0.04780907717607896,True,undefined threshold: team to judge,SC4,False
+C,S3,cartesian,non-smooth,instantaneous,U,32,bloch,0.9568881758338487,0.9999963340957229,-0.043108158261874197,True,undefined threshold: team to judge,SC4,False
+C,S4,cartesian,non-smooth,drift,U,32,bloch,0.9667023857999786,0.9999963340957229,-0.03329394829574428,True,undefined threshold: team to judge,SC4,False
+C,S5,sos,smooth,instantaneous,U,32,bloch,0.9398199562660822,0.9999992567541601,-0.06017930048807796,True,undefined threshold: team to judge,SC4,False
+C,S6,sos,smooth,drift,U,32,bloch,0.9495721186319388,0.9999992567541601,-0.05042713812222133,True,undefined threshold: team to judge,SC4,False
+C,S7,sos,non-smooth,instantaneous,U,32,bloch,0.9499229088981912,0.9999992115144047,-0.05007630261621354,True,undefined threshold: team to judge,SC4,False
+C,S8,sos,non-smooth,drift,U,32,bloch,0.9673500950434076,0.9999992115144047,-0.03264911647099711,True,undefined threshold: team to judge,SC4,False

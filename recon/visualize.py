@@ -71,7 +71,9 @@ def compare(volumes, path, reference=None, title="", vmax=None, diff_max=None,
             if r == 0:
                 ax.set_title(plane, fontsize=9)
             if c == 0:
-                ax.set_ylabel(name, fontsize=8)
+                # one line per part, so long labels do not run into the next row
+                ax.set_ylabel(name.replace(" − ", "\n− ").replace(" | ", "\n")
+                              .replace(", ", ",\n"), fontsize=7)
         fig.colorbar(shown, ax=axes[r, :].tolist(), fraction=0.03, pad=0.02)
     if title:
         fig.suptitle(title, fontsize=10)

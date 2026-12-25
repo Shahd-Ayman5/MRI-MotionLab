@@ -1,0 +1,74 @@
+{
+ "label": "real Bloch (MRzeroCore) acquisition",
+ "git": {
+  "commit": "df2a2e9c1b52602d62935d530e258b19bd6ff9e4",
+  "uncommitted_changes": [
+   "Bloch/profile_memory.py",
+   "DECISIONS_FOR_SUPERVISOR.md",
+   "ENVIRONMENT.md",
+   "Output/acquisition/",
+   "Output/benchmarks/",
+   "Output/summary.md",
+   "Output/validation/",
+   "experiments/",
+   "kspace_acquisition_spec.md",
+   "recon/VALIDATION.md",
+   "recon/io.py",
+   "recon/results/",
+   "recon/tests/test_run.py",
+   "recon/visualize.py",
+   "requirements-lock.txt",
+   "requirements.txt",
+   "space/README.md"
+  ]
+ },
+ "environment": {
+  "python": "3.12.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+  "logical_cpus": 4,
+  "ram_gb": 11.8,
+  "packages": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "torch": "2.16.0",
+   "MRzeroCore": "1.4.0",
+   "pypulseq": "1.5.0.post2",
+   "sigpy": "0.1.27",
+   "scikit-image": "0.26.0",
+   "matplotlib": "3.11.2",
+   "pandas": "3.1.2",
+   "psutil": "7.2.2"
+  }
+ },
+ "provisional": [
+  "Q2 open: pilot magnitude/axis 10 deg about 'x' is PROVISIONAL (paper: +-1.5/5/10 deg about x/y/z; location shift x +-10 deg)"
+ ],
+ "voxels_per_group": 8000,
+ "scenario": "S2",
+ "trajectory": "cartesian",
+ "ordering": "smooth",
+ "motion": "drift",
+ "n": 16,
+ "frames": 8,
+ "tissue": "T",
+ "theta": 10.0,
+ "rot_axis": "x",
+ "formulation": "rotation",
+ "seed": null,
+ "acquisition": {
+  "tr": 0.008,
+  "te": 0.002,
+  "dummies": 300,
+  "fov": 0.2,
+  "spoiling": "ideal",
+  "sos_dwell": 1e-05
+ },
+ "status": "ok",
+ "file": "Output/acquisition/S2_T_16_10deg_x.npz",
+ "readouts": 256,
+ "samples_per_readout": 16,
+ "runtime_s": 6.1,
+ "peak_rss_mb": 362,
+ "rss_before_mb": 351
+}
