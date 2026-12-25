@@ -1,5 +1,6 @@
 """3D spoiled GRE sequences (Cartesian and radial stack-of-stars) and Bloch signal simulation with MRzero."""
 import math
+import os
 import tempfile
 from pathlib import Path
 
@@ -17,7 +18,10 @@ DWELL = 20e-6          # time per ADC sample (Cartesian)
 # the time per 1/FOV the same as the Cartesian readout
 SOS_DWELL = DWELL / 2
 RF_SPOILING = 117.0    # quadratic RF phase increment, degrees
-VOXELS_PER_GROUP = 8000  # simulated together; lower it if memory runs out
+# "cpu" or "cuda" (needs the CUDA build of torch, see ENVIRONMENT.md)
+DEVICE = os.environ.get("BLOCH_DEVICE", "cpu")
+# Simulated together; lower it if memory runs out
+VOXELS_PER_GROUP = 8000 if DEVICE == "cpu" else 32000
 
 
 def readout_times(n_readouts, tr=TR, te=TE, dummies=DUMMIES):
@@ -176,6 +180,8 @@ def simulate(seq, phantom, spoiling="ideal"):
     else:
         graph = mr0.compute_graph(mr0_seq, data, tissues=_tissue_classes(data))
         threshold = 1e-3
+    if DEVICE != "cpu":
+        data, mr0_seq = _to_gpu(data, mr0_seq)
     # The signal is a sum over voxels, so simulate them in groups to limit memory
     with torch.no_grad():
         signal = sum(
@@ -187,7 +193,32 @@ def simulate(seq, phantom, spoiling="ideal"):
         )
     if not torch.isfinite(torch.view_as_real(signal)).all():
         raise ValueError("Simulation produced NaN or Inf")
-    return signal.numpy()
+    return signal.cpu().numpy()
+
+
+def _to_gpu(data, mr0_seq):
+    """Phantom and sequence on the GPU; the motion functions still run on the CPU."""
+    gpu_seq = mr0_seq.cuda()
+    # MRzero sums the TR durations on the device, and the motion lookup relies on that
+    # clock (kspace.sync.ReadoutClock), so it must be the same as on the CPU
+    cpu_clock, gpu_clock = (
+        np.add.accumulate(torch.stack([rep.event_time.sum() for rep in s]).cpu().numpy(),
+                          dtype=np.float32) for s in (mr0_seq, gpu_seq))
+    if np.abs(cpu_clock - gpu_clock).max() > 1e-5:
+        raise RuntimeError("the GPU and CPU sequence clocks differ")
+
+    def on_cpu(motion):
+        def moved(time):
+            result = motion(time.cpu())
+            if isinstance(result, tuple):
+                return tuple(part.to(time.device) for part in result)
+            return result.to(time.device)
+        return motion and moved
+
+    data = data.cuda()
+    data.phantom_motion = on_cpu(data.phantom_motion)
+    data.voxel_motion = on_cpu(data.voxel_motion)
+    return data, gpu_seq
 
 
 def _voxel_subset(data, voxels):

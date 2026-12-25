@@ -33,6 +33,17 @@ holds the exact versions the full test suite and the experiments in
 On Windows, PyPI installs the CPU build of torch. The simulation does not need a GPU.
 For a CUDA build, install torch first from https://pytorch.org, then the rest.
 
+Optional GPU run (NVIDIA only), in its own environment `.venv-gpu` with
+`torch==2.16.0+cu132` from https://download.pytorch.org/whl/cu132 and the other packages
+as in `requirements-lock.txt`. The GPU is used only when `BLOCH_DEVICE=cuda` is set:
+
+```powershell
+$env:BLOCH_DEVICE = "cuda"
+.venv-gpu\Scripts\python.exe -m experiments.acquire S6 --tissue U --theta 10 --axis x --n 64 --frames 100
+```
+
+The `.npz.json` file next to each result records the device.
+
 ## Check
 
 ```bash

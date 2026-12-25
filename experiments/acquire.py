@@ -47,7 +47,8 @@ def main(argv=None):
     common = dict(label=LABELS["bloch"], git=git_state(), environment=environment(),
                   provisional=[PROVISIONAL["theta_axis"]]
                   + ([PROVISIONAL["tissue"]] if args.tissue == "U" else []),
-                  voxels_per_group=bloch._bloch.VOXELS_PER_GROUP)
+                  voxels_per_group=bloch._bloch.VOXELS_PER_GROUP,
+                  device=bloch._bloch.DEVICE)
 
     for scenario in scenarios:
         moving = scenario.motion != STATIC

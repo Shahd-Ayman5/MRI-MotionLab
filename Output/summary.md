@@ -41,7 +41,13 @@
 | 64 | S1 | ok | 4096 | 1089.1 | 944 | 100 | 10.0 | x | U |
 | 64 | S2 | ok | 4096 | 1605.7 | 879 | 100 | 10.0 | x | U |
 | 64 | S3 | ok | 4096 | 977.4 | 896 | 100 | 10.0 | x | U |
-| 64 | S4 | ok | 4096 | 956.8 | 908 | 100 | 10.0 | x | U | 
+| 64 | S4 | ok | 4096 | 956.8 | 908 | 100 | 10.0 | x | U |
+| 64 | S9_sos_smooth | ok | 12800 | 4202.7 | 2100 | 100 | nan | nan | U |
+| 64 | S5 | ok | 12800 | 6528.5 | 2433 | 100 | 10.0 | x | U |
+| 64 | S9_sos_nonsmooth | ok | 12800 | 311.7 | 1872 | 100 | nan | nan | U |
+| 64 | S8 | ok | 12800 | 463.2 | 1928 | 100 | 10.0 | x | U |
+| 64 | S7 | ok | 12800 | 449.8 | 1919 | 100 | 10.0 | x | U |
+| 64 | S6 | ok | 12800 | 447.0 | 1927 | 100 | 10.0 | x | U | 
 
 ## C_files_U_n16_10deg_x
 
@@ -176,6 +182,73 @@ SC4 rows:
 | S6 | 0.9496 | 1.0 | True | False |
 | S7 | 0.9499 | 1.0 | True | False |
 | S8 | 0.9674 | 1.0 | True | False | 
+
+## C_files_U_n64_10deg_x
+
+Protocol C, source files, n = 64, frames = 100, theta = 10.0, axis = x, tissue = U. Labels: {'bloch': 'real Bloch (MRzeroCore) acquisition', 'original': "Original pipeline (authors' image-domain motion model, SigPy NUFFT)"}. Runtime 1824.6 s, peak 1672 MB.
+
+Within-pipeline, motion vs own static (nrmse_mask PRIMARY):
+
+| pipeline | scenario | nrmse_mask | nrmse_fov | ssim_mask |
+|---|---|---|---|---|
+| bloch | S1 | 0.4595 | 0.473 | 0.7363 |
+| bloch | S2 | 0.3769 | 0.3992 | 0.7911 |
+| bloch | S3 | 0.4605 | 0.5548 | 0.6199 |
+| bloch | S4 | 0.3323 | 0.4466 | 0.7178 |
+| bloch | S5 | 0.5341 | 0.5577 | 0.6558 |
+| bloch | S6 | 0.4381 | 0.4681 | 0.7408 |
+| bloch | S7 | 0.4399 | 0.4612 | 0.7281 |
+| bloch | S8 | 0.3065 | 0.3486 | 0.8145 |
+| original | S1 | 0.4423 | 0.4479 | 0.8128 |
+| original | S2 | 0.3577 | 0.3717 | 0.8662 |
+| original | S3 | 0.4475 | 0.5206 | 0.6566 |
+| original | S4 | 0.3242 | 0.4121 | 0.7489 |
+| original | S5 | 0.5112 | 0.5261 | 0.7136 |
+| original | S6 | 0.4143 | 0.4342 | 0.8018 |
+| original | S7 | 0.4285 | 0.4406 | 0.7838 |
+| original | S8 | 0.3019 | 0.3292 | 0.8549 | 
+
+Cross-pipeline, candidate vs Original:
+
+| scenario | candidate_pipeline | nrmse_mask | ssim_mask | alpha_static |
+|---|---|---|---|---|
+| S1 | bloch | 0.1091 | 0.9102 | 0.0412 |
+| S2 | bloch | 0.0965 | 0.9227 | 0.0412 |
+| S3 | bloch | 0.106 | 0.955 | 0.0412 |
+| S4 | bloch | 0.079 | 0.9659 | 0.0412 |
+| S5 | bloch | 0.1282 | 0.9299 | 0.0412 |
+| S6 | bloch | 0.1162 | 0.9339 | 0.0412 |
+| S7 | bloch | 0.1029 | 0.9345 | 0.0412 |
+| S8 | bloch | 0.0717 | 0.9603 | 0.0412 |
+| S9_cartesian | bloch | 0.0028 | 1.0 | 0.0412 |
+| S9_sos_smooth | bloch | 0.003 | 1.0 | 0.0412 |
+| S9_sos_nonsmooth | bloch | 0.0029 | 1.0 | 0.0412 | 
+
+Smooth vs non-smooth agreement:
+
+| trajectory | motion | original_nrmse_smooth | original_nrmse_nonsmooth | candidate_nrmse_smooth | candidate_nrmse_nonsmooth | agree |
+|---|---|---|---|---|---|---|
+| cartesian | instantaneous | 0.4423 | 0.4475 | 0.4595 | 0.4605 | True |
+| cartesian | drift | 0.3577 | 0.3242 | 0.3769 | 0.3323 | True |
+| sos | instantaneous | 0.5112 | 0.4285 | 0.5341 | 0.4399 | True |
+| sos | drift | 0.4143 | 0.3019 | 0.4381 | 0.3065 | True | 
+
+| protocol | candidate_pipeline | n | pairs_compared | pairs_agreeing | criterion_applies | sc3_met |
+|---|---|---|---|---|---|---|
+| C | bloch | 64 | 4 | 4 | True | True | 
+
+SC4 rows:
+
+| scenario | ssim | static_floor_ssim | ssim_at_least_085 | criterion_applies |
+|---|---|---|---|---|
+| S1 | 0.9102 | 1.0 | True | True |
+| S2 | 0.9227 | 1.0 | True | True |
+| S3 | 0.955 | 1.0 | True | True |
+| S4 | 0.9659 | 1.0 | True | True |
+| S5 | 0.9299 | 1.0 | True | True |
+| S6 | 0.9339 | 1.0 | True | True |
+| S7 | 0.9345 | 1.0 | True | True |
+| S8 | 0.9603 | 1.0 | True | True | 
 
 ## C_files_U_n64_10deg_x_cartesian
 
