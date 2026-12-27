@@ -1,0 +1,5 @@
+protocol,trajectory,motion,n,candidate_pipeline,original_nrmse_smooth,original_nrmse_nonsmooth,original_worse,candidate_nrmse_smooth,candidate_nrmse_nonsmooth,candidate_worse,agree
+C,cartesian,instantaneous,64,bloch,0.44230690365934244,0.4474747908759382,non-smooth,0.4267703798870368,0.42747780751908143,non-smooth,True
+C,cartesian,drift,64,bloch,0.35770351973639714,0.3242127870653165,smooth,0.35007251590807786,0.30776945738892314,smooth,True
+C,sos,instantaneous,64,bloch,0.5111746709813348,0.4285263255688405,smooth,0.49729399064729,0.4072302782307973,smooth,True
+C,sos,drift,64,bloch,0.41434714217135027,0.3019014072941758,smooth,0.4073525865687441,0.28326920505652625,smooth,True

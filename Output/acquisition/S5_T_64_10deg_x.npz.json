@@ -1,0 +1,60 @@
+{
+ "label": "real Bloch (MRzeroCore) acquisition",
+ "git": {
+  "commit": "bb283035871c5302fa0ee31abb283263d2e00bec",
+  "uncommitted_changes": [
+   "motion_config.md",
+   "recon/results/FIGURES_INDEX.md"
+  ]
+ },
+ "environment": {
+  "python": "3.12.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "logical_cpus": 8,
+  "ram_gb": 15.8,
+  "packages": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "torch": "2.16.0+cu132",
+   "MRzeroCore": "1.4.0",
+   "pypulseq": "1.5.0.post2",
+   "sigpy": "0.1.27",
+   "scikit-image": "0.26.0",
+   "matplotlib": "3.11.2",
+   "pandas": "3.1.2",
+   "psutil": "7.2.2"
+  }
+ },
+ "provisional": [
+  "Q2 open: pilot magnitude/axis 10 deg about 'x' is PROVISIONAL (paper: +-1.5/5/10 deg about x/y/z; location shift x +-10 deg)"
+ ],
+ "voxels_per_group": 32000,
+ "device": "cuda",
+ "scenario": "S5",
+ "trajectory": "sos",
+ "ordering": "smooth",
+ "motion": "instantaneous",
+ "n": 64,
+ "frames": 100,
+ "tissue": "T",
+ "theta": 10.0,
+ "rot_axis": "x",
+ "formulation": "rotation",
+ "seed": null,
+ "acquisition": {
+  "tr": 0.008,
+  "te": 0.002,
+  "dummies": 300,
+  "fov": 0.2,
+  "spoiling": "ideal",
+  "sos_dwell": 1e-05
+ },
+ "status": "ok",
+ "file": "Output/acquisition/S5_T_64_10deg_x.npz",
+ "readouts": 12800,
+ "samples_per_readout": 181,
+ "runtime_s": 928.3,
+ "peak_rss_mb": 2562,
+ "rss_before_mb": 1480
+}
