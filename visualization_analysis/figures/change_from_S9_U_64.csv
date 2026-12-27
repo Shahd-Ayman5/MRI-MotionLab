@@ -1,0 +1,9 @@
+scenario,reference,slice_complex_change,slice_magnitude_only_change,full_3d_complex_change,full_3d_magnitude_only_change
+S1,S9_cartesian,0.21,0.1419,0.5738,0.3877
+S2,S9_cartesian,0.1556,0.1003,0.4593,0.3049
+S3,S9_cartesian,0.2096,0.1415,0.5729,0.3875
+S4,S9_cartesian,0.1632,0.1113,0.4656,0.3204
+S5,S9_sos_smooth,0.0203,0.0156,0.1662,0.1192
+S6,S9_sos_smooth,0.0167,0.0124,0.1348,0.0971
+S7,S9_sos_nonsmooth,0.0203,0.0156,0.1665,0.1194
+S8,S9_sos_nonsmooth,0.015,0.011,0.1298,0.0944
