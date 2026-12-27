@@ -1,0 +1,402 @@
+{
+ "analytic": {
+  "widths": [
+   2626,
+   1600,
+   1600,
+   1600,
+   1600
+  ],
+  "header": [
+   "Static scan",
+   "U, whole field",
+   "U, head",
+   "T, whole field",
+   "T, head"
+  ],
+  "rows": [
+   [
+    "S9 Cartesian",
+    "0.34%",
+    "0.08%",
+    "0.48%",
+    "0.12%"
+   ],
+   [
+    "S9 SoS smooth",
+    "0.62%",
+    "0.27%",
+    "0.73%",
+    "0.26%"
+   ],
+   [
+    "S9 SoS non-smooth",
+    "0.71%",
+    "0.32%",
+    "0.80%",
+    "0.30%"
+   ]
+  ],
+  "caption": "NRMSE of static 64³ Bloch images against the analytical spoiled gradient-echo image. Config T values were computed from the saved images for this document."
+ },
+ "cross": {
+  "widths": [
+   2226,
+   1700,
+   1700,
+   1700,
+   1700
+  ],
+  "header": [
+   "Scan",
+   "NRMSE, Config U",
+   "SSIM, Config U",
+   "NRMSE, Config T",
+   "SSIM, Config T"
+  ],
+  "rows": [
+   [
+    "S9 Cartesian",
+    "0.003",
+    "1.000",
+    "0.105",
+    "0.944"
+   ],
+   [
+    "S9 SoS smooth",
+    "0.003",
+    "1.000",
+    "0.106",
+    "0.944"
+   ],
+   [
+    "S9 SoS non-smooth",
+    "0.003",
+    "1.000",
+    "0.106",
+    "0.944"
+   ],
+   [
+    "S1",
+    "0.109",
+    "0.910",
+    "0.136",
+    "0.877"
+   ],
+   [
+    "S2",
+    "0.097",
+    "0.923",
+    "0.130",
+    "0.886"
+   ],
+   [
+    "S3",
+    "0.106",
+    "0.955",
+    "0.137",
+    "0.938"
+   ],
+   [
+    "S4",
+    "0.079",
+    "0.966",
+    "0.121",
+    "0.946"
+   ],
+   [
+    "S5",
+    "0.128",
+    "0.930",
+    "0.151",
+    "0.894"
+   ],
+   [
+    "S6",
+    "0.116",
+    "0.934",
+    "0.143",
+    "0.896"
+   ],
+   [
+    "S7",
+    "0.103",
+    "0.934",
+    "0.136",
+    "0.902"
+   ],
+   [
+    "S8",
+    "0.072",
+    "0.960",
+    "0.119",
+    "0.926"
+   ]
+  ],
+  "caption": "Cross-pipeline agreement: Bloch against Original images inside the evaluation mask (Protocol C, 64³)."
+ },
+ "severity": {
+  "widths": [
+   1016,
+   890,
+   890,
+   890,
+   890,
+   890,
+   890,
+   890,
+   890,
+   890
+  ],
+  "small": true,
+  "header": [
+   "Scenario",
+   "NRMSE mask, Orig.",
+   "NRMSE mask, U",
+   "NRMSE mask, T",
+   "NRMSE field, Orig.",
+   "NRMSE field, U",
+   "NRMSE field, T",
+   "SSIM, Orig.",
+   "SSIM, U",
+   "SSIM, T"
+  ],
+  "rows": [
+   [
+    "S1",
+    "0.442",
+    "0.459",
+    "0.427",
+    "0.448",
+    "0.473",
+    "0.439",
+    "0.813",
+    "0.736",
+    "0.740"
+   ],
+   [
+    "S2",
+    "0.358",
+    "0.377",
+    "0.350",
+    "0.372",
+    "0.399",
+    "0.371",
+    "0.866",
+    "0.791",
+    "0.785"
+   ],
+   [
+    "S3",
+    "0.447",
+    "0.461",
+    "0.427",
+    "0.521",
+    "0.555",
+    "0.515",
+    "0.657",
+    "0.620",
+    "0.622"
+   ],
+   [
+    "S4",
+    "0.324",
+    "0.332",
+    "0.308",
+    "0.412",
+    "0.447",
+    "0.414",
+    "0.749",
+    "0.718",
+    "0.715"
+   ],
+   [
+    "S5",
+    "0.511",
+    "0.534",
+    "0.497",
+    "0.526",
+    "0.558",
+    "0.519",
+    "0.714",
+    "0.656",
+    "0.656"
+   ],
+   [
+    "S6",
+    "0.414",
+    "0.438",
+    "0.407",
+    "0.434",
+    "0.468",
+    "0.435",
+    "0.802",
+    "0.741",
+    "0.737"
+   ],
+   [
+    "S7",
+    "0.429",
+    "0.440",
+    "0.407",
+    "0.441",
+    "0.461",
+    "0.427",
+    "0.784",
+    "0.728",
+    "0.731"
+   ],
+   [
+    "S8",
+    "0.302",
+    "0.307",
+    "0.283",
+    "0.329",
+    "0.349",
+    "0.322",
+    "0.855",
+    "0.815",
+    "0.812"
+   ]
+  ],
+  "caption": "Artifact severity: each motion image against the static image of its own pipeline (Protocol C, 64³). Orig.: Original; U and T: Bloch Config U and T. Mask: evaluation mask; field: whole field of view. SSIM is averaged in the evaluation mask."
+ },
+ "sc3": {
+  "widths": [
+   2026,
+   1550,
+   1550,
+   1550,
+   1350,
+   1000
+  ],
+  "header": [
+   "Pair",
+   "Original",
+   "Bloch Config U",
+   "Bloch Config T",
+   "Worse ordering",
+   "All agree"
+  ],
+  "rows": [
+   [
+    "Cartesian, instantaneous",
+    "0.4423 / 0.4475",
+    "0.4595 / 0.4605",
+    "0.4268 / 0.4275",
+    "Non-smooth",
+    "Yes"
+   ],
+   [
+    "Cartesian, drift",
+    "0.3577 / 0.3242",
+    "0.3769 / 0.3323",
+    "0.3501 / 0.3078",
+    "Smooth",
+    "Yes"
+   ],
+   [
+    "Stack-of-Stars, instantaneous",
+    "0.5112 / 0.4285",
+    "0.5341 / 0.4399",
+    "0.4973 / 0.4072",
+    "Smooth",
+    "Yes"
+   ],
+   [
+    "Stack-of-Stars, drift",
+    "0.4143 / 0.3019",
+    "0.4381 / 0.3065",
+    "0.4074 / 0.2833",
+    "Smooth",
+    "Yes"
+   ]
+  ],
+  "caption": "SC3: masked NRMSE for smooth / non-smooth ordering (Protocol C, 64³). The criterion compares the Original with Bloch Config U; Config T is exploratory."
+ },
+ "protocolfc": {
+  "widths": [
+   1526,
+   1500,
+   1500,
+   1500,
+   1500,
+   1500
+  ],
+  "header": [
+   "Scenario",
+   "NRMSE, F",
+   "NRMSE, C",
+   "C − F",
+   "SSIM, F",
+   "SSIM, C"
+  ],
+  "rows": [
+   [
+    "S1",
+    "0.4423",
+    "0.4423",
+    "0.0000",
+    "0.813",
+    "0.813"
+   ],
+   [
+    "S2",
+    "0.3577",
+    "0.3577",
+    "0.0000",
+    "0.866",
+    "0.866"
+   ],
+   [
+    "S3",
+    "0.4475",
+    "0.4475",
+    "0.0000",
+    "0.657",
+    "0.657"
+   ],
+   [
+    "S4",
+    "0.3242",
+    "0.3242",
+    "0.0000",
+    "0.749",
+    "0.749"
+   ],
+   [
+    "S5",
+    "0.4823",
+    "0.5112",
+    "+0.0289",
+    "0.753",
+    "0.714"
+   ],
+   [
+    "S6",
+    "0.3875",
+    "0.4143",
+    "+0.0268",
+    "0.829",
+    "0.802"
+   ],
+   [
+    "S7",
+    "0.4283",
+    "0.4285",
+    "+0.0002",
+    "0.796",
+    "0.784"
+   ],
+   [
+    "S8",
+    "0.3013",
+    "0.3019",
+    "+0.0006",
+    "0.869",
+    "0.855"
+   ]
+  ],
+  "caption": "Artifact severity of the Original data under Protocol F and Protocol C at 64³ (evaluation mask)."
+ }
+}
