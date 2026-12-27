@@ -176,7 +176,7 @@ for (let i = 0; i < src.length; i++) {
     flushP(); const top = x[1] === "#"; let txt = x[2];
     if (top && APP.test(txt)) { app = txt.match(APP)[1]; h2 = 0; } else if (top) { if (!UNNUMBERED.includes(txt)) { h1++; h2 = 0; txt = `${h1}. ${txt}`; } } else { h2++; txt = `${app || h1}.${h2} ${txt}`; }
     if (h1 === 1 && !introAt) introAt = body.length;
-    body.push(new Paragraph({ heading: top ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2, pageBreakBefore: false, children: [new TextRun(txt)] }));
+    body.push(new Paragraph({ heading: top ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2, pageBreakBefore: APP.test(x[2]), children: [new TextRun(txt)] }));
   } else if ((x = l.match(/^::eq (\w+)/))) {
     flushP(); if (!EQ[x[1]]) throw Error("no equation " + x[1]);
     const cell = (w, p) => new TableCell({ width: { size: w, type: WidthType.DXA }, verticalAlign: D.VerticalAlign.CENTER, children: [p] });
